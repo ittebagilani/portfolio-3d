@@ -56,7 +56,7 @@ export default function Hero() {
         // The intro animates inner wrappers and the scroll-out animates the
         // outer ones, so neither can capture the other's state (which broke
         // the hero when the page loaded scrolled, e.g. at /#work).
-        gsap.set(q("[data-char-in]"), { yPercent: 110 });
+        gsap.set(q("[data-char-in]"), { y: 0, yPercent: 110 }); // y: 0 drops the CSS start offset
         gsap.set(q("[data-hero-in]"), { opacity: 0, y: 24 });
         const off = onIntroDone(() => {
           const k = Number(document.documentElement.dataset.introSpeed || 1);

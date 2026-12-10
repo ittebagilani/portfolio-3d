@@ -91,6 +91,7 @@ export default function Preloader() {
         );
       };
       path.setAttribute("d", hole(0));
+      root.current!.style.backgroundColor = "transparent";
       const page = document.getElementById("main");
 
       const tl = gsap.timeline({
@@ -149,7 +150,8 @@ export default function Preloader() {
       ref={root}
       aria-hidden
       data-preloader
-      className="fixed inset-0 z-[90] text-bg"
+      // Solid from the first paint; the SVG takes over once it has a shape.
+      className="fixed inset-0 z-[90] bg-fg text-bg"
     >
       <svg className="absolute inset-0 h-full w-full fill-fg" style={{ fillRule: "evenodd" }}>
         <path />

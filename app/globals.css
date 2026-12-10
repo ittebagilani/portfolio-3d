@@ -86,3 +86,15 @@ body {
 html[data-intro-seen] [data-preloader] {
   display: none;
 }
+
+/* The hero starts hidden in CSS so it never shows for a frame before the
+   intro script hides it (gsap's inline styles take over from here). */
+@media (prefers-reduced-motion: no-preference) {
+  [data-char-in] {
+    transform: translateY(110%);
+  }
+  [data-hero-in] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
