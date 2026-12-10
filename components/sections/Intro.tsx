@@ -21,16 +21,23 @@ export default function Intro() {
             opacity: 1,
             stagger: 0.08,
             ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top 85%", end: "bottom 110%", scrub: true },
+            scrollTrigger: { trigger: root.current, start: "top 95%", end: "bottom 120%", scrub: true },
           },
         );
+        // Clear the text away before the project cards arrive.
+        gsap.to(root.current!.querySelector("p"), {
+          opacity: 0,
+          y: -60,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "bottom 95%", end: "bottom 45%", scrub: true },
+        });
       });
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} data-section="intro" className="relative h-[170vh]">
+    <section ref={root} data-section="intro" className="relative -mt-[45vh] h-[140vh]">
       <div className="sticky top-0 flex h-screen items-center px-6 md:px-10">
         <p aria-label={site.intro} className="font-display mx-auto max-w-5xl text-4xl leading-[1.05] md:text-7xl">
           {words.map((w, i) => (

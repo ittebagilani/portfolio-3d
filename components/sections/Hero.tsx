@@ -91,7 +91,7 @@ export default function Hero() {
   );
 
   return (
-    <section ref={root} data-section="hero" className="relative h-[200vh]">
+    <section ref={root} data-section="hero" className="relative h-[150vh]">
       <div className="sticky top-0 h-screen overflow-hidden bg-bg">
         <HeroLayer chars={chars} nameRef={nameRef} />
         {/* Inverted copy, shown only through the lit pixel cells. */}
@@ -99,6 +99,7 @@ export default function Hero() {
           ref={overlay}
           aria-hidden
           className="pointer-events-none absolute inset-0 z-20 bg-fg text-bg [&_.text-muted]:text-bg"
+          style={{ clipPath: "inset(50%)" }}
         >
           <HeroLayer chars={chars} />
         </div>
@@ -113,7 +114,7 @@ export default function Hero() {
 function HeroLayer({ chars, nameRef }: { chars: string[]; nameRef?: React.RefObject<HTMLHeadingElement | null> }) {
   const Name = nameRef ? "h1" : "div";
   return (
-    <div data-layer className="pointer-events-none absolute inset-0 flex flex-col px-6 pb-6 pt-24 md:px-10 md:pb-8">
+    <div data-layer className="pointer-events-none absolute inset-0 flex flex-col px-6 pb-[14vh] pt-24 md:px-10 md:pb-8">
       <div className="relative grid grid-cols-1 gap-6 pt-4 text-sm">
         <div data-hero-in>
           <p data-hero-fade className="text-right text-muted">Portfolio / 2026</p>
@@ -139,15 +140,28 @@ function HeroLayer({ chars, nameRef }: { chars: string[]; nameRef?: React.RefObj
           ref={nameRef}
           data-name
           aria-label={nameRef ? site.name : undefined}
-          className="font-display inline-block whitespace-nowrap pb-[0.08em] text-[18vw]"
+          className="font-display inline-block whitespace-nowrap text-[18vw]"
         >
-          {chars.map((c, i) => (
-            <span key={i} aria-hidden data-char className="inline-block">
-              <span data-char-in className="inline-block">
-                {c === " " ? "\u00a0" : c}
+          {/* Each word masks its own letters, so on phones the name can sit on
+              two lines (and fill the width far bigger) without the lines'
+              letters overlapping as they rise. */}
+          {chars
+            .join("")
+            .split(" ")
+            .map((word, w) => (
+              <span key={w}>
+                {w > 0 && <span className="inline-block max-md:hidden">{"\u00a0"}</span>}
+                <span className="inline-block overflow-hidden pb-[0.08em] align-top max-md:block">
+                  {Array.from(word).map((c, i) => (
+                    <span key={i} aria-hidden data-char className="inline-block">
+                      <span data-char-in className="inline-block">
+                        {c}
+                      </span>
+                    </span>
+                  ))}
+                </span>
               </span>
-            </span>
-          ))}
+            ))}
         </Name>
       </div>
     </div>

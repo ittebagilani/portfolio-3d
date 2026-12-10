@@ -34,6 +34,8 @@ export default function PixelTrail({
     let raf = 0;
     const HIDE = "inset(50%)";
     el.style.setProperty("clip-path", HIDE);
+    // Touch screens and phones skip the trail: there is no cursor to follow.
+    if (window.matchMedia("(hover: none), (max-width: 767px)").matches) return;
 
     const resize = () => {
       const { width, height } = host.getBoundingClientRect();

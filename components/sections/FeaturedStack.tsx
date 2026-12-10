@@ -66,6 +66,12 @@ export default function FeaturedStack() {
               scrollTrigger: { trigger: wrap, start: "top bottom", end: () => `top ${topPx(i)}`, scrub: true, invalidateOnRefresh: true },
             },
           );
+          // Each card fades and rises in as it enters, instead of being there already.
+          gsap.fromTo(
+            wrap.querySelector("[data-card]"),
+            { opacity: 0, y: 80 },
+            { opacity: 1, y: 0, ease: "power1.out", scrollTrigger: { trigger: wrap, start: "top 100%", end: "top 65%", scrub: true } },
+          );
           if (i === n - 1) return;
           const st = {
             trigger: wrap,
