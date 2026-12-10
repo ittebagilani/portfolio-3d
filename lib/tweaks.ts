@@ -75,15 +75,44 @@ export const themes: Theme[] = [
 /** Per-theme overrides set from the tweaks panel. */
 export type Override = { display?: string; body?: string; accent?: string };
 
+/** The scroll-drawn line that winds down the page after the hero. */
+export type PathShape = "wave" | "loops" | "scribble" | "zigzag" | "straight";
+export type PathSettings = {
+  show: boolean;
+  shape: PathShape;
+  center: number; // horizontal centre, % of page width
+  amplitude: number; // how far it swings, % of page width
+  turns: number; // swings or loops over the whole page
+  width: number; // stroke width, px
+  color: "accent" | "fg" | "muted";
+  opacity: number; // 0 to 1
+  lead: number; // where the tip sits in the viewport, 0 top to 1 bottom
+  layer: "behind" | "front";
+};
+
+export const defaultPath: PathSettings = {
+  show: true,
+  shape: "loops",
+  center: 50,
+  amplitude: 36,
+  turns: 2.5,
+  width: 14,
+  color: "accent",
+  opacity: 1,
+  lead: 0.45,
+  layer: "behind",
+};
+
 export type Tweaks = {
   mode?: Mode; // unset = follow the OS setting
   light: string;
   dark: string;
   overrides: Record<string, Override>;
   introSpeed: number;
+  path: PathSettings;
 };
 
-export const defaultTweaks: Tweaks = { light: "paper", dark: "matcha", overrides: {}, introSpeed: 1 };
+export const defaultTweaks: Tweaks = { light: "paper", dark: "matcha", overrides: {}, introSpeed: 1, path: defaultPath };
 
 export const STORAGE_KEY = "portfolio-tweaks-v2";
 
@@ -130,7 +159,8 @@ export function getTweaks(): Tweaks {
   if (current) return current;
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    current = saved ? { ...defaultTweaks, ...saved } : defaultTweaks;
+    // The Tweaks panel is gone: only the light/dark choice is remembered.
+    current = saved?.mode ? { ...defaultTweaks, mode: saved.mode } : defaultTweaks;
   } catch {
     current = defaultTweaks;
   }
@@ -163,4 +193,4 @@ export function subscribeTweaks(cb: () => void) {
 }
 
 /** Inline script for <head>: applies the saved theme before first paint. */
-export const tweaksBootScript = `(function(){try{var T=${JSON.stringify(themes)},D=${JSON.stringify(displayFonts)},B=${JSON.stringify(bodyFonts)},def=${JSON.stringify(defaultTweaks)};var t=Object.assign({},def,JSON.parse(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})||"{}"));var m=t.mode||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var id=m==="dark"?t.dark:t.light;var th=T.find(function(x){return x.id===id})||T[0];var o=(t.overrides||{})[th.id]||{};var dId=o.display||th.display,bId=o.body||th.body;var d=D.find(function(f){return f.id===dId})||D[0],b=B.find(function(f){return f.id===bId})||B[0],r=document.documentElement,s=r.style;s.setProperty("--font-display","var("+d.var+")");s.setProperty("--display-weight",d.weight);s.setProperty("--display-tracking",d.tracking);s.setProperty("--display-leading",d.leading);s.setProperty("--display-case",d.upper?"uppercase":"none");s.setProperty("--font-body","var("+b.var+")");s.setProperty("--bg",th.bg);s.setProperty("--fg",th.fg);s.setProperty("--muted",th.muted);s.setProperty("--accent",o.accent||th.accent);s.colorScheme=th.mode;r.dataset.mode=th.mode;r.dataset.introSpeed=t.introSpeed||1}catch(e){}})();`;
+export const tweaksBootScript = `(function(){try{var T=${JSON.stringify(themes)},D=${JSON.stringify(displayFonts)},B=${JSON.stringify(bodyFonts)},def=${JSON.stringify(defaultTweaks)};var sv=JSON.parse(localStorage.getItem(${JSON.stringify(STORAGE_KEY)})||"{}");var t=Object.assign({},def,sv&&sv.mode?{mode:sv.mode}:{});var m=t.mode||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");var id=m==="dark"?t.dark:t.light;var th=T.find(function(x){return x.id===id})||T[0];var o=(t.overrides||{})[th.id]||{};var dId=o.display||th.display,bId=o.body||th.body;var d=D.find(function(f){return f.id===dId})||D[0],b=B.find(function(f){return f.id===bId})||B[0],r=document.documentElement,s=r.style;s.setProperty("--font-display","var("+d.var+")");s.setProperty("--display-weight",d.weight);s.setProperty("--display-tracking",d.tracking);s.setProperty("--display-leading",d.leading);s.setProperty("--display-case",d.upper?"uppercase":"none");s.setProperty("--font-body","var("+b.var+")");s.setProperty("--bg",th.bg);s.setProperty("--fg",th.fg);s.setProperty("--muted",th.muted);s.setProperty("--accent",o.accent||th.accent);s.colorScheme=th.mode;r.dataset.mode=th.mode;r.dataset.introSpeed=t.introSpeed||1}catch(e){}})();`;

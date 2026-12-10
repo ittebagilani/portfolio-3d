@@ -1,27 +1,56 @@
 "use client";
 
-import Image from "next/image";
+import { cardVar, inkVar } from "@/lib/cardColours";
+
 import Link from "next/link";
 import { useRef } from "react";
-import { featuredProjects } from "@/content/projects";
+import { projects as featuredProjects } from "@/content/projects";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { MOTION_OK } from "@/lib/motion";
-import Magnetic from "@/components/ui/Magnetic";
 import RevealText from "@/components/ui/RevealText";
+import { BrowserFrame, PhoneFrame } from "@/components/ui/Frames";
 
-const TOP_VH = 10; // where the first card sticks
+const HEAD_TOP = 72; // px: where the pinned "Selected work" heading sits, under the nav
+const GAP = 16; // px between the heading and the first card
 const STEP = 28; // px each later card sits lower, so earlier ones peek out
-const topPx = (i: number) => (window.innerHeight * TOP_VH) / 100 + i * STEP;
 
-// Selected work: each card sticks a little lower than the one before, so the
+// Selected work: the heading pins under the nav, and each card sticks a little lower than the one before, so the
 // stack builds up with every title edge visible. Covered cards shrink and dim;
 // each image zooms out as its card arrives (Cards Parallax).
+
 export default function FeaturedStack() {
   const root = useRef<HTMLElement>(null);
+  const head = useRef<HTMLDivElement>(null);
+  const headTrack = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<HTMLDivElement>(null);
   const n = featuredProjects.length;
+  // Where card i sticks: just under the pinned heading, then a step lower each.
+  const topPx = (i: number) => HEAD_TOP + (head.current?.offsetHeight ?? 0) + GAP + i * STEP;
 
   useGSAP(
     () => {
+      // Keep the cards' sticky offset in step with the heading's height, and
+      // size the heading's track so it unpins exactly when the last card
+      // does: the heading and the stack then leave together.
+      const cards = cardsRef.current!;
+      const setHead = () => {
+        const hh = head.current!.offsetHeight;
+        root.current!.style.setProperty("--head-h", `${hh}px`);
+        const lastWrap = cards.lastElementChild as HTMLElement;
+        // A sticky card stops at its container's content edge (padding
+        // excluded) including its own bottom margin.
+        const pb = parseFloat(getComputedStyle(cards).paddingBottom);
+        const mb = parseFloat(getComputedStyle(lastWrap).marginBottom);
+        const track = cards.offsetTop + cards.offsetHeight - pb - lastWrap.offsetHeight - mb - GAP - (n - 1) * STEP;
+        const t = headTrack.current!;
+        t.style.height = `${track}px`;
+        t.style.marginBottom = `${hh - track}px`;
+      };
+      setHead();
+      const ro = new ResizeObserver(setHead);
+      ro.observe(head.current!);
+      ro.observe(cards);
+
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const wraps = gsap.utils.toArray<HTMLElement>("[data-card-wrap]", root.current);
@@ -29,9 +58,10 @@ export default function FeaturedStack() {
         wraps.forEach((wrap, i) => {
           gsap.fromTo(
             wrap.querySelector("[data-card-img]"),
-            { scale: 1.35 },
+            { scale: 1.12, yPercent: 8 },
             {
               scale: 1,
+              yPercent: 0,
               ease: "none",
               scrollTrigger: { trigger: wrap, start: "top bottom", end: () => `top ${topPx(i)}`, scrub: true, invalidateOnRefresh: true },
             },
@@ -49,64 +79,76 @@ export default function FeaturedStack() {
           gsap.to(wrap.querySelector("[data-card-shade]"), { opacity: 0.35, ease: "none", scrollTrigger: { ...st } });
         });
       });
+      return () => ro.disconnect();
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} id="work" data-section="featured" className="relative px-4 pt-32 md:px-10">
-      <div className="mb-16 flex items-end justify-between px-2">
-        <RevealText as="h2" className="font-display text-6xl md:text-9xl">
-          Selected work
-        </RevealText>
-        <span className="eyebrow">{String(n).padStart(2, "0")} projects</span>
+    <section ref={root} id="work" data-section="featured" data-path-gap className="relative px-4 pt-32 md:px-10">
+      {/* The heading's track: tall enough to keep it pinned through the stack,
+          pulled back with a negative margin so it doesn't push the cards. */}
+      <div ref={headTrack} className="pointer-events-none">
+        <div ref={head} className="sticky px-2 pb-4" style={{ top: HEAD_TOP }}>
+          <RevealText as="h2" className="font-display text-5xl md:text-8xl">
+            Selected work
+          </RevealText>
+        </div>
       </div>
 
-      <div className="pb-[12vh]">
+      <div ref={cardsRef} className="pb-[12vh]">
         {featuredProjects.map((p, i) => (
           <div
             key={p.slug}
             data-card-wrap
             className="sticky mb-[6vh]"
-            style={{ top: `calc(${TOP_VH}vh + ${i * STEP}px)` }}
+            style={{ top: `calc(${HEAD_TOP + GAP + i * STEP}px + var(--head-h, 7rem))` }}
           >
             <article
               data-card
-              style={{ backgroundColor: p.color }}
-              className="relative mx-auto grid h-[76vh] max-h-[760px] w-full max-w-6xl origin-top grid-rows-[auto_1fr] gap-6 overflow-hidden rounded-3xl p-6 text-[#111] will-change-transform md:grid-cols-[2fr_3fr] md:grid-rows-1 md:gap-10 md:p-10"
+              style={{ backgroundColor: cardVar(p.slug, p.color), color: inkVar(p.slug, p.color) }}
+              className="relative mx-auto grid h-[min(62vh,calc(100svh-22rem))] min-h-[24rem] max-h-[560px] md:h-[min(58vh,calc(100vh-24rem))] w-full max-w-6xl origin-top grid-rows-[auto_1fr] gap-6 overflow-hidden rounded-3xl p-6 will-change-transform md:grid-cols-[2fr_3fr] md:grid-rows-1 md:gap-10 md:p-10"
             >
               <div className="flex min-h-0 flex-col justify-between gap-6">
                 <div>
-                  <p className="mb-4 text-xs uppercase tracking-[0.18em] opacity-60">
-                    ( {String(i + 1).padStart(2, "0")} )
-                  </p>
-                  <h3 className="font-display text-5xl md:text-7xl">{p.name}</h3>
-                  <p className="mt-5 line-clamp-4 max-w-sm text-sm leading-relaxed md:line-clamp-none md:text-base">
+                  <h3 className="font-display text-5xl md:text-6xl">{p.name}</h3>
+                  <p className="mt-4 line-clamp-3 max-w-sm text-sm leading-relaxed md:text-base">
                     {p.description}
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {p.stack.map((s) => (
-                    <span key={s} className="rounded-full border border-black/25 px-3 py-1 text-xs">
-                      {s}
-                    </span>
-                  ))}
-                </div>
-                <Magnetic>
-                  <Link href={`/work/${p.slug}`} className="block w-fit rounded-full bg-[#111] px-5 py-2.5 text-sm text-white">
-                    View project →
-                  </Link>
-                </Magnetic>
+                <Link
+                  href={`/work/${p.slug}`}
+                  style={{ "--c": cardVar(p.slug, p.color), "--i": inkVar(p.slug, p.color) } as React.CSSProperties}
+                  className="block w-fit rounded-full border border-[var(--i)] bg-[var(--i)] px-5 py-2.5 text-sm text-[var(--c)] transition-colors duration-300 hover:bg-transparent hover:text-[var(--i)]"
+                >
+                  View project →
+                </Link>
               </div>
-              <div className="relative min-h-0 overflow-hidden rounded-2xl bg-black/10">
-                <div data-card-img className="absolute inset-0">
-                  <Image
-                    src={p.cover}
-                    alt={`${p.name} preview (placeholder image)`}
-                    fill
-                    sizes="(min-width: 768px) 60vw, 100vw"
-                    className="object-cover"
-                  />
+              <div className="relative min-h-0 overflow-hidden rounded-2xl bg-white/10">
+                <div data-card-img className="absolute inset-0 origin-top">
+                  {p.cover ? (
+                    <>
+                      <div className="absolute inset-x-4 top-4 md:inset-x-8 md:top-8">
+                        <BrowserFrame shot={p.cover} url={p.link.label} dark={p.dark} sizes="(min-width: 768px) 55vw, 100vw" />
+                      </div>
+                      {p.phones[0] && (
+                        <div className="absolute -bottom-16 right-[8%] w-[34%] max-w-[210px] md:-bottom-10">
+                          <PhoneFrame shot={p.phones[0]} sizes="210px" />
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 flex items-start justify-center gap-3 px-4 pt-6 md:gap-5 md:pt-8">
+                      {p.phones.slice(0, 3).map((ph, k) => (
+                        <PhoneFrame
+                          key={ph.src}
+                          shot={ph}
+                          sizes="220px"
+                          className={`w-[30%] max-w-[220px] shrink-0 ${k === 1 ? "translate-y-8" : ""}`}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
               <div aria-hidden data-card-shade className="pointer-events-none absolute inset-0 bg-black opacity-0" />

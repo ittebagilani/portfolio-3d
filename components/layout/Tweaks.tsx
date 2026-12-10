@@ -12,6 +12,7 @@ import {
   themes,
   type Mode,
   type Override,
+  type PathSettings,
   type Theme,
 } from "@/lib/tweaks";
 
@@ -40,6 +41,25 @@ export default function Tweaks() {
   const setOverride = (patch: Override) =>
     setTweaks({ ...t, overrides: { ...t.overrides, [baseId]: { ...t.overrides[baseId], ...patch } } });
 
+  const setPath = (patch: Partial<PathSettings>) => setTweaks({ ...t, path: { ...t.path, ...patch } });
+  const range = (key: keyof PathSettings, text: string, min: number, max: number, step: number, unit = "") => (
+    <label className="mb-3 block">
+      <span className={label}>
+        {text}: {String(t.path[key])}
+        {unit}
+      </span>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={Number(t.path[key])}
+        onChange={(e) => setPath({ [key]: Number(e.target.value) } as Partial<PathSettings>)}
+        className="w-full accent-white"
+      />
+    </label>
+  );
+
   const copy = async () => {
     const pick = (id: string) => {
       const th = themes.find((x) => x.id === id)!;
@@ -49,7 +69,7 @@ export default function Tweaks() {
       return `${th.label} (${d} + ${b}${o.accent ? `, accent ${o.accent}` : ""})`;
     };
     await navigator.clipboard.writeText(
-      `Light: ${pick(t.light)}\nDark: ${pick(t.dark)}\nIntro length: ${t.introSpeed}x\n\n${JSON.stringify(t)}`,
+      `Light: ${pick(t.light)}\nDark: ${pick(t.dark)}\nIntro length: ${t.introSpeed}x\nScroll line: ${t.path.show ? `${t.path.shape}, ${t.path.turns} turns, ${t.path.width}px, ${t.path.color}` : "off"}\n\n${JSON.stringify(t)}`,
     );
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
@@ -149,6 +169,60 @@ export default function Tweaks() {
                 className="h-8 w-12 cursor-pointer rounded border-0 bg-transparent"
               />
             </label>
+          </div>
+
+          <div className="mb-6 rounded-xl border border-white/10 p-3">
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-xs opacity-80">Scroll line</p>
+              <button
+                onClick={() => setPath({ show: !t.path.show })}
+                className={`rounded-full px-2.5 py-1 text-[11px] ${t.path.show ? "bg-white text-black" : "bg-white/10"}`}
+              >
+                {t.path.show ? "On" : "Off"}
+              </button>
+            </div>
+            <span className={label}>Shape</span>
+            <div className="mb-3 grid grid-cols-3 gap-1 text-[11px]">
+              {(["loops", "wave", "scribble", "zigzag", "straight"] as const).map((sh) => (
+                <button
+                  key={sh}
+                  onClick={() => setPath({ shape: sh })}
+                  className={`rounded-md py-1.5 capitalize ${t.path.shape === sh ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}
+                >
+                  {sh}
+                </button>
+              ))}
+            </div>
+            {range("center", "Horizontal position", 0, 100, 1, "%")}
+            {range("amplitude", "Swing width", 0, 50, 1, "%")}
+            {range("turns", "Turns", 1, 16, 0.5)}
+            {range("width", "Thickness", 1, 60, 1, "px")}
+            {range("opacity", "Opacity", 0.1, 1, 0.05)}
+            {range("lead", "Tip position on screen", 0.2, 1, 0.05)}
+            <span className={label}>Colour</span>
+            <div className="mb-3 grid grid-cols-3 gap-1 text-[11px]">
+              {(["accent", "fg", "muted"] as const).map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setPath({ color: c })}
+                  className={`rounded-md py-1.5 ${t.path.color === c ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}
+                >
+                  {c === "fg" ? "Text" : c === "muted" ? "Muted" : "Accent"}
+                </button>
+              ))}
+            </div>
+            <span className={label}>Layer</span>
+            <div className="grid grid-cols-2 gap-1 text-[11px]">
+              {(["behind", "front"] as const).map((l) => (
+                <button
+                  key={l}
+                  onClick={() => setPath({ layer: l })}
+                  className={`rounded-md py-1.5 ${t.path.layer === l ? "bg-white text-black" : "bg-white/5 hover:bg-white/10"}`}
+                >
+                  {l === "behind" ? "Behind content" : "Over content"}
+                </button>
+              ))}
+            </div>
           </div>
 
           <label className="mb-5 block">

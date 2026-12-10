@@ -81,3 +81,8 @@ body {
     transform: translateX(-50%);
   }
 }
+
+/* Returning visitors skip the preloader (flag set by the boot script). */
+html[data-intro-seen] [data-preloader] {
+  display: none;
+}

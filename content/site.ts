@@ -6,7 +6,7 @@ export const site = {
   intro:
     "I'm a software developer and recent McMaster grad student who ships products end to end. I turn messy, everyday problems into tools people actually come back to.",
   availability:
-    "Open for internships, collaborations, and conversations around mobile apps, SaaS, and agentic AI.",
+    "Open to full-time software engineering roles, and always happy to talk mobile apps, SaaS, and agentic AI.",
   email: "itteba1@gmail.com",
   socials: [
     { label: "GitHub", href: "https://github.com/ittebagilani" },

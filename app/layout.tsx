@@ -5,9 +5,9 @@ import ScrollReset from "@/components/providers/ScrollReset";
 import Header from "@/components/layout/Header";
 import Preloader from "@/components/layout/Preloader";
 import { site } from "@/content/site";
-import Tweaks from "@/components/layout/Tweaks";
 import { fontVariables } from "@/lib/fonts";
 import { tweaksBootScript } from "@/lib/tweaks";
+import { bootScript } from "@/lib/cardColours";
 import "./globals.css";
 
 
@@ -25,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: tweaksBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body className="min-h-screen">
         <a
@@ -40,7 +41,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Preloader />
           <Header />
           <main id="main">{children}</main>
-          <Tweaks />
         </SmoothScroll>
       </body>
     </html>

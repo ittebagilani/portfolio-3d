@@ -1,6 +1,7 @@
 import { site } from "@/content/site";
 import Magnetic from "@/components/ui/Magnetic";
 import RevealText from "@/components/ui/RevealText";
+import EmailButton from "@/components/ui/EmailButton";
 
 // The page lifts away to reveal this footer, fixed underneath (Sticky Footer).
 export default function Contact() {
@@ -15,21 +16,15 @@ export default function Contact() {
         className="fixed bottom-0 flex h-screen w-full flex-col justify-between bg-fg px-6 pb-8 pt-28 text-bg md:px-10"
       >
         <div>
-          <p className="mb-6 text-xs uppercase tracking-[0.18em] opacity-60">Contact</p>
-          <RevealText as="h2" className="font-display text-[15vw] md:text-[11vw]">
-            Wanna get <span className="italic">in touch?</span>
+          <RevealText as="h2" className="font-display text-[15vw] md:text-[11vw]" style={{ lineHeight: 1.08 }}>
+            Get <span className="italic pr-[0.15em]">in touch?</span>
           </RevealText>
           <p className="mt-8 max-w-md">{site.availability}</p>
         </div>
 
         <div className="mt-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <Magnetic>
-            <a
-              href={`mailto:${site.email}`}
-              className="block rounded-full bg-bg px-8 py-5 text-lg text-fg transition-colors hover:bg-accent hover:text-bg"
-            >
-              {site.email}
-            </a>
+          <Magnetic strength={0.45}>
+            <EmailButton href={`mailto:${site.email}`} />
           </Magnetic>
           <ul className="flex gap-6 text-sm">
             {site.socials.map((s) => (
@@ -44,9 +39,8 @@ export default function Contact() {
           </ul>
         </div>
 
-        <div className="mt-10 flex justify-between border-t border-bg/15 pt-6 text-xs opacity-60">
-          <span>{site.name}</span>
-          <span>© 2026</span>
+        <div className="mt-10 flex justify-end border-t border-bg/15 pt-6 text-xs opacity-60">
+          <span>© Itteba Gilani 2026</span>
         </div>
       </footer>
     </div>

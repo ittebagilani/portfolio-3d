@@ -10,7 +10,9 @@ export default function RevealText({
   className = "",
   as: Tag = "div",
   delay = 0,
+  style,
 }: {
+  style?: React.CSSProperties;
   children: React.ReactNode;
   className?: string;
   as?: "div" | "h2" | "h3" | "p";
@@ -36,7 +38,7 @@ export default function RevealText({
   );
 
   return (
-    <Tag ref={ref as never} className={`overflow-hidden ${className}`}>
+    <Tag ref={ref as never} className={`overflow-hidden ${className}`} style={style}>
       <span data-inner className="block origin-top-left pb-[0.12em]">
         {children}
       </span>

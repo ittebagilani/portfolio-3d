@@ -19,9 +19,9 @@ export default function Intro() {
           { opacity: 0.12 },
           {
             opacity: 1,
-            stagger: 0.1,
+            stagger: 0.08,
             ease: "none",
-            scrollTrigger: { trigger: root.current, start: "top top", end: "bottom bottom", scrub: true },
+            scrollTrigger: { trigger: root.current, start: "top 85%", end: "bottom 110%", scrub: true },
           },
         );
       });
@@ -30,7 +30,7 @@ export default function Intro() {
   );
 
   return (
-    <section ref={root} data-section="intro" className="relative h-[220vh]">
+    <section ref={root} data-section="intro" className="relative h-[170vh]">
       <div className="sticky top-0 flex h-screen items-center px-6 md:px-10">
         <p aria-label={site.intro} className="font-display mx-auto max-w-5xl text-4xl leading-[1.05] md:text-7xl">
           {words.map((w, i) => (
